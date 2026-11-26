@@ -1,3 +1,5 @@
+#table_fields_controller.rb
+
 class TableFieldsController < CustomFieldsController
   layout 'admin'
   self.main_menu = false
@@ -6,9 +8,13 @@ class TableFieldsController < CustomFieldsController
   helper :custom_tables
   helper :queries
   include QueriesHelper
+  # Add permission helper
+  helper :custom_tables_permission
 
   before_action :authorize_global
   before_action :build_new_custom_field, only: [:new, :create]
+  # ADD: Check permissions
+  before_action :check_manage_permission, except: [:show, :index]
 
   def new
     @custom_table = CustomTable.find(params[:custom_table_id])
@@ -61,6 +67,25 @@ class TableFieldsController < CustomFieldsController
     end
   end
 
+  def custom_tables_user_has_full_access?(user = User.current)
+    settings = Setting.plugin_custom_tables || {}
+    
+    # If custom permissions are disabled, use your existing role-based logic
+    unless settings['enable_custom_permissions']
+      allowed_roles = ['Administrator', 'Manager']
+      user_roles = user.roles.map(&:name)
+      return user.admin? || user_roles.any? { |r| allowed_roles.include?(r) }
+    end
+    
+    # Custom permission logic
+    return true if user.admin?
+    
+    allowed_group_ids = settings['allowed_groups'] || []
+    return false if allowed_group_ids.empty?
+    
+    user.groups.any? { |group| allowed_group_ids.include?(group.id.to_s) }
+  end
+
   def destroy
     table = @custom_field.custom_table
     @custom_field.destroy
@@ -79,6 +104,16 @@ class TableFieldsController < CustomFieldsController
   def build_new_custom_field
     @custom_field = CustomEntityCustomField.new
     @custom_field.safe_attributes = params[:custom_field]
+  end
+
+  private
+
+  def check_manage_permission
+    unless custom_tables_user_has_full_access?
+      Rails.logger.warn "🚫 MANAGE PERMISSION REQUIRED: #{User.current.login} attempted #{action_name}"
+      render_403
+      return false
+    end
   end
 
 end

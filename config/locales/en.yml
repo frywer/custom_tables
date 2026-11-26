@@ -1,6 +1,4 @@
-# English strings go here for Rails i18n
 en:
-  # my_label: "My label"
   label_id: ID
   label_custom_tables: Custom tables
   label_glad_custom_tables: Custom tables
@@ -31,3 +29,20 @@ en:
   text_missing_permission_manage_custom_tables: No permission to manage custom tables!
   field_name: Name
   field_created_on: Created on
+  
+  # NEW STRINGS:
+  label_custom_tables_settings: "Custom Tables Settings"
+  label_enable_custom_permissions: "Enable Custom Group Permissions"
+  label_allowed_groups: "Groups with Full Access"
+  text_enable_custom_permissions_help: "When enabled, only selected groups will have full permissions (edit, delete). When disabled, only Administrators and Managers have full access."
+  text_allowed_groups_help: "Select user groups that should have full permissions (edit, delete tables and entities). All other users will only be able to view and add records."
+  text_allowed_groups_help: "Select user groups that should have full permissions (edit, delete tables and entities). All other users will only be able to view and add records."
+
+  # NEW STRINGS FOR SERIAL NUMBERS FEATURE:
+  label_enable_serial_numbers: "Enable Serial Numbers in Tables"
+  text_enable_serial_numbers_help: "When enabled, tables will display a serial number (S.No) column showing the row number for each record"
+
+  #Download all tables as CSV
+  label_export_all_tables: "Export All Custom Tables"
+  title_export_all_tables: "Export all custom tables data from this project to CSV"
+
