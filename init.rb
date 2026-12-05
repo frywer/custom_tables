@@ -19,8 +19,10 @@ Redmine::Plugin.register :custom_tables do
 end
 
 Redmine::MenuManager.map :admin_menu do |menu|
-  menu.push :custom_tables, :custom_tables_path, caption: :label_custom_tables,
-            :html => {:class => Redmine::VERSION::MAJOR > 5 ? 'icon' : 'icon icon-package'}
+  menu_options = { caption: :label_custom_tables, html: { class: 'icon icon-package' } }
+  # Redmine 6+ renders admin menu icons from the SVG sprite via the :icon option
+  menu_options.merge!(icon: 'package', html: { class: 'icon' }) if Redmine::VERSION::MAJOR >= 6
+  menu.push :custom_tables, :custom_tables_path, **menu_options
 end
 
 Dir[File.join(File.dirname(__FILE__), '/lib/custom_tables/**/*.rb')].each { |file| require_dependency file }
